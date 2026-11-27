@@ -1,5 +1,6 @@
-from  fastapi  import APIRouter   , Query  ,  Path ,  Body  
+from  fastapi  import APIRouter   ,  HTTPException ,  status , Query  ,  Path ,  Body  
 from app.api.schemas  import  ChatRequest
+available_messages = [1, 2, 3]
 
 router =  APIRouter(prefix  =  '/chat' ,  tags  = ['chat'])
 
@@ -27,10 +28,15 @@ def  search_messages(keyword:str = Query(min_length=1 ,  max_length= 100 )) :
 
 @router.get('/history/{message_id}')
 def get_message(message_id:int =  Path(gt=0)) :  
-    return {
-    "status": "success",
-    "message_id": message_id
-}
+    if message_id  not in  available_messages  :  
+        raise HTTPException(
+            status_code= status.HTTP_404_NOT_FOUND, 
+            detail=  "Message not found"
+        )
+    return{
+        "status": "success",
+        "message_id": message_id
+    }
 
 
 @router.post('/preview') 
